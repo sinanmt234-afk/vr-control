@@ -1,0 +1,52 @@
+name: Build Controller + Controller Receiver
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  phone-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Generate Android project and patch manifest
+        working-directory: phone
+        run: |
+          flutter create . --project-name controller --org com.aether --platforms android
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's/android:label="[^"]*"/android:label="Controller"/' $M
+          sed -i 's#<application#<application android:usesCleartextTraffic="true"#' $M
+          sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' $M
+      - name: Build APK
+        working-directory: phone
+        run: |
+          flutter pub get
+          flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Controller-APK
+          path: phone/build/app/outputs/flutter-apk/app-release.apk
+
+  pc-receiver:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build exe
+        run: |
+          pip install -r receiver/requirements.txt pyinstaller
+          pyinstaller --onefile --noconsole --name "Controller Receiver" --collect-all vgamepad receiver/controller_receiver.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Controller-Receiver-EXE
+          path: dist/*.exe
