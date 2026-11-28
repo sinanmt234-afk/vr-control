@@ -1,0 +1,16 @@
+name: controller
+description: Controller - wireless game controller for PC
+publish_to: none
+version: 1.0.0+1
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  google_fonts: ^6.2.1
+  sensors_plus: ^6.1.0
+  shared_preferences: ^2.3.2
+  web_socket_channel: ^3.0.1
+  wakelock_plus: ^1.2.8
+flutter:
+  uses-material-design: true
